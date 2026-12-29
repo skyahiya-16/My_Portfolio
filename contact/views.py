@@ -35,7 +35,9 @@ def submit(request):
     if not form.is_valid():
         errors = {f: [str(e) for e in errs] for f, errs in form.errors.items()}
         general = errors.pop("__all__", None) or errors.pop("website", None)
-        message = general[0] if general else "Please correct the highlighted fields."
+        if general:
+            errors["general"] = general
+        message = (general[0] if general else "Please correct the highlighted fields.")
         return fail(400, message, errors)
 
     form.save()

@@ -30,7 +30,7 @@ def _jsonld(profile, socials, request):
 def home(request):
     profile = Profile.load()
     socials = list(SocialLink.objects.filter(is_active=True))
-    projects = list(Project.objects.filter(is_active=True))
+    projects = list(Project.objects.filter(is_active=True).prefetch_related("gallery"))
     skills = Skill.objects.filter(is_active=True)
     skill_groups = []
     for key, label in Skill.CATEGORIES:
@@ -54,7 +54,7 @@ def home(request):
     github = next((x for x in socials if x.platform == "github"), None)
     stats = [
         {"key": "projects", "label": "Projects", "value": len(projects)},
-        {"key": "skills", "label": "Technologies", "value": skills.count()},
+        {"key": "skills", "label": "Technologies", "value": len(list(skills))},
         {"key": "work", "label": "Work roles", "value": len(work)},
         {"key": "learning", "label": "Learning milestones", "value": len(milestones)},
     ]
@@ -95,6 +95,6 @@ def resume(request):
         raise Http404("No resume has been uploaded.")
     try:
         handle = profile.resume.open("rb")
-    except FileNotFoundError:
+    except (FileNotFoundError, OSError):
         raise Http404("Resume file is missing.")
     return FileResponse(handle, as_attachment=True, filename=f"{profile.full_name.replace(' ', '_')}_Resume.pdf")

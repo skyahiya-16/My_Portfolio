@@ -147,6 +147,10 @@
           } else {
             st.className = 'form__status bad'; st.textContent = res.j.message || 'Something went wrong. Please try again.';
             Object.keys(res.j.errors || {}).forEach(function (f) {
+              if (f === 'general') {
+                st.className = 'form__status bad'; st.textContent = (res.j.errors[f] || []).join(' ') || res.j.message;
+                return;
+              }
               var box = $('#err-' + f), inp = $('#id_' + f);
               if (box) box.textContent = res.j.errors[f].join(' ');
               if (inp) { inp.setAttribute('aria-invalid', 'true'); inp.setAttribute('aria-describedby', 'err-' + f); }
