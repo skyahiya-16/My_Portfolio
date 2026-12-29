@@ -1,0 +1,16 @@
+{% with p=site_profile %}
+<footer class="site-footer" data-build-section data-label="Footer">
+  <div class="container footer__grid">
+    <div data-build="text">
+      <p class="footer__mark">{% if p %}{{ p.display_name }}{% else %}PORTFOLIO{% endif %}</p>
+      <p class="muted">© <span id="year">{% now "Y" %}</span> {% if p %}{{ p.full_name }}{% endif %}</p>
+    </div>
+    {% if socials %}
+    <ul class="footer__links" aria-label="Social links" data-build="box">
+      {% for s in socials %}<li><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.name }}</a></li>{% endfor %}
+    </ul>
+    {% endif %}
+    <a class="btn btn--ghost to-top" href="#home" data-build="box">Back to top <span aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+{% endwith %}

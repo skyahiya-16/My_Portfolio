@@ -1,0 +1,56 @@
+{% load static %}<!doctype html>
+<html lang="en" data-motion="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {% with p=site_profile %}
+  <title>{% block title %}{% if p %}{{ p.display_name }} | {{ p.profession }}{% else %}Portfolio{% endif %}{% endblock %}</title>
+  {% if p %}
+  <meta name="description" content="{% if p.seo_description %}{{ p.seo_description }}{% else %}{{ p.introduction|truncatechars:155 }}{% endif %}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ p.display_name }} | {{ p.profession }}">
+  <meta property="og:description" content="{% if p.seo_description %}{{ p.seo_description }}{% else %}{{ p.introduction|truncatechars:155 }}{% endif %}">
+  {% if canonical %}<link rel="canonical" href="{{ canonical }}"><meta property="og:url" content="{{ canonical }}">{% endif %}
+  {% if p.portrait %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ p.portrait.url }}">{% endif %}
+  <meta name="twitter:card" content="summary">
+  {% endif %}
+  <link rel="icon" href="{% if p and p.favicon %}{{ p.favicon.url }}{% else %}{% static 'images/favicon.svg' %}{% endif %}">
+  {% endwith %}
+  <meta name="theme-color" content="#090909">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <script>
+    /* Runs before first paint: restore the Motion preference and decide whether the build animation will play. */
+    (function () {
+      var d = document.documentElement, pref = null;
+      try { pref = localStorage.getItem('yahiyaportfolio:motion'); } catch (e) {}
+      var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var on = pref ? pref === 'on' : !reduced;
+      d.setAttribute('data-motion', on ? 'on' : 'off');
+      var seen = false; try { seen = sessionStorage.getItem('yahiyaportfolio:built') === '1'; } catch (e) {}
+      if (on && !seen && window.innerWidth >= 900 && document.querySelector) { d.classList.add('swarm-pending'); }
+      /* Failsafe: never leave content hidden if scripts fail. */
+      setTimeout(function () { if (!window.YPReady) d.classList.remove('swarm-pending'); }, 4000);
+    })();
+  </script>
+  {% block head_extra %}{% endblock %}
+  {% if jsonld %}<script type="application/ld+json">{{ jsonld|safe }}</script>{% endif %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% include "includes/header.html" %}
+  <main id="main">{% block content %}{% endblock %}</main>
+  {% include "includes/footer.html" %}
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://unpkg.com/lucide@0.263.1/dist/umd/lucide.min.js" defer></script>
+  <script src="{% static 'js/main.js' %}" defer></script>
+  <script src="{% static 'js/cursor-engine.js' %}" defer></script>
+  <script src="{% static 'js/auto-tour.js' %}" defer></script>
+  <script src="{% static 'js/build-animation.js' %}" defer></script>
+  <script src="{% static 'js/motion-controls.js' %}" defer></script>
+</body>
+</html>

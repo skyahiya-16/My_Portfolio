@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block content %}
+{% with p=profile %}
+
+{% if messages %}
+<div class="container flash" role="status">{% for m in messages %}<p class="flash__{{ m.tags }}">{{ m }}</p>{% endfor %}</div>
+{% endif %}
+
+{# ============ HERO ============ #}
+<section id="home" class="hero" aria-labelledby="hero-title" data-build-section data-label="Hero">
+  <div class="container hero__inner">
+    <div class="hero__text">
+      <p class="pill" data-build="text"><span aria-hidden="true">👋</span> Hey, I’m{% if p and p.availability %} <span class="sep">·</span> <span class="avail">{{ p.availability }}</span>{% endif %}</p>
+      <h1 id="hero-title" class="hero__title" data-build="text">
+        {% if p %}{% if name_first %}<span>{{ name_first }}</span> {% endif %}<span class="accent">{{ name_last }}</span><span class="dot">.</span>{% else %}Portfolio<span class="dot">.</span>{% endif %}
+      </h1>
+      {% if p and p.profession %}<p class="hero__role" data-build="text">{% if role_rest %}<span class="accent">{{ role_first }}</span> {{ role_rest }}{% else %}{{ p.profession }}{% endif %}</p>{% endif %}
+      {% if p and p.headline %}<p class="hero__headline" data-build="text">{{ p.headline }}</p>{% endif %}
+      {% if p and p.introduction %}<p class="hero__intro" data-build="text">{{ p.introduction }}</p>{% endif %}
+      <div class="hero__cta" data-build="box">
+        <a class="btn btn--neon" href="#work">View Projects <span aria-hidden="true">→</span></a>
+        {% if github %}<a class="btn btn--glass" href="{{ github.url }}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.15v3.19c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>GitHub</a>{% endif %}
+        {% if p and p.resume %}<a class="btn btn--glass" href="{% url 'core:resume' %}">Resume</a>{% endif %}
+        {% if not github %}<a class="btn btn--glass" href="#contact">Contact</a>{% endif %}
+      </div>
+      {% if top_skills %}<ul class="chips" aria-label="Specialties" data-build="box">{% for s in top_skills %}<li>{{ s }}</li>{% endfor %}</ul>{% endif %}
+      {% if p and p.location %}<p class="hero__loc" data-build="text"><span aria-hidden="true">◉</span> {{ p.location }}</p>{% endif %}
+    </div>
+    <div class="hero__visual">
+      <div class="hero__ring" aria-hidden="true"></div>
+      {% if p and p.portrait %}
+      <div class="hero__portrait" data-build="image"><img src="{{ p.portrait.url }}" alt="{{ p.portrait_alt|default:p.full_name }}" width="640" height="800" fetchpriority="high"></div>
+      {% else %}
+      <div class="hero__monogram" aria-hidden="true" data-build="image">{% if p %}{{ p.display_name|slice:":1" }}{% endif %}</div>
+      {% endif %}
+      {% if p %}
+      <div class="code-card glass" aria-hidden="true" data-build="card">
+        <div class="code-card__dots"><i></i><i></i><i></i></div>
+<pre><code><span class="k">def</span> developer():
+    <span class="k">return</span> {
+        <span class="s">"name"</span>: <span class="s">"{{ p.full_name }}"</span>,
+        <span class="s">"role"</span>: <span class="s">"{{ p.profession }}"</span>{% if p.location %},
+        <span class="s">"location"</span>: <span class="s">"{{ p.location }}"</span>{% endif %}
+    }</code></pre>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{# ============ ABOUT ============ #}
+{% if has_about %}
+<section id="about" class="section" aria-labelledby="about-title" data-build-section data-label="About">
+  <div class="container about">
+    <div class="about__text">
+      <span class="rule" aria-hidden="true" data-build="box"></span>
+      <h2 id="about-title" class="section__title" data-build="text">About <span class="accent">Me</span></h2>
+      <div class="prose">
+        {% if p.introduction %}<p class="lead" data-build="text">{{ p.introduction }}</p>{% endif %}
+        {% for para in p.about_paragraphs %}<p data-build="text">{{ para }}</p>{% endfor %}
+        {% if p.positioning %}<blockquote class="position" data-build="text">{{ p.positioning }}</blockquote>{% endif %}
+        {% if p.interests %}<h3 class="h3">Development interests</h3><p data-build="text">{{ p.interests|linebreaksbr }}</p>{% endif %}
+        {% if p.technical_journey %}<h3 class="h3">Technical journey</h3><p data-build="text">{{ p.technical_journey|linebreaksbr }}</p>{% endif %}
+      </div>
+      <a class="btn btn--neon" href="{% if has_experience %}#experience{% else %}#contact{% endif %}" data-build="box">Know More <span aria-hidden="true">→</span></a>
+    </div>
+    {% if stats %}
+    <ul class="stats" aria-label="At a glance">
+      {% for st in stats %}
+      <li class="stat glass" data-build="card" data-build-group="stats">
+        <span class="stat__icon" aria-hidden="true">
+          {% if st.key == "projects" %}<svg viewBox="0 0 24 24"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+          {% elif st.key == "skills" %}<svg viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+          {% elif st.key == "work" %}<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          {% else %}<svg viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5ZM6 12v5c3 2 9 2 12 0v-5"/></svg>{% endif %}
+        </span>
+        <span class="stat__num">{{ st.value }}</span><span class="stat__label">{{ st.label }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% if education %}
+    <aside class="panel glass" aria-labelledby="edu-title" data-build="card">
+      <h3 id="edu-title" class="panel__title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 10 12 5 2 10l10 5 10-5ZM6 12v5c3 2 9 2 12 0v-5"/></svg>Education</h3>
+      <ul class="plain-list">
+        {% for e in education %}<li><strong>{{ e.qualification }}</strong><br>{{ e.institution }}{% if e.period %} · <span class="muted">{{ e.period }}</span>{% endif %}{% if e.description %}<br><span class="neon-text">{{ e.description }}</span>{% endif %}</li>{% endfor %}
+      </ul>
+    </aside>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+{# ============ WORK ============ #}
+<section id="work" class="section" aria-labelledby="work-title" data-build-section data-label="Selected work">
+  <div class="container">
+    <div class="section__head">
+      <div>
+        <span class="rule" aria-hidden="true" data-build="box"></span>
+        <h2 id="work-title" class="section__title" data-build="text">Featured <span class="accent">Projects</span></h2>
+      </div>
+      {% if projects %}
+      <div class="tools" data-build="box">
+        <label class="sr-only" for="project-search">Search projects</label>
+        <input id="project-search" class="search" type="search" placeholder="Search projects" autocomplete="off">
+      </div>
+      {% endif %}
+    </div>
+
+    {% if projects %}
+    {% if categories|length > 1 %}
+    <div class="filters" role="group" aria-label="Filter projects by category" data-build="box">
+      <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All</button>
+      {% for c in categories %}<button class="filter" type="button" data-filter="{{ c }}" aria-pressed="false">{{ c }}</button>{% endfor %}
+    </div>
+    {% endif %}
+    <p class="sr-only" id="project-status" role="status" aria-live="polite"></p>
+    <div class="project-grid" id="project-grid">
+      {% for pr in projects %}
+      <article class="card glass" data-build="card" data-build-group="projects" data-slug="{{ pr.slug }}" data-category="{{ pr.category }}" data-search="{{ pr.title }} {{ pr.summary }} {{ pr.technologies }} {{ pr.category }}">
+        <button class="card__btn" type="button" data-open="{{ pr.slug }}" aria-haspopup="dialog" aria-label="Open details: {{ pr.title }}">
+          <span class="card__media" data-build="image">
+            {% if pr.cover_image %}<img src="{{ pr.cover_image.url }}" alt="" loading="lazy" width="800" height="500">{% else %}<span class="card__ph" aria-hidden="true">{{ pr.title|slice:":1" }}</span>{% endif %}
+          </span>
+          <span class="card__meta"><span>{{ pr.category }}</span>{% if pr.year %}<span>{{ pr.year }}</span>{% endif %}</span>
+          <span class="card__title">{{ pr.title }}</span>
+          <span class="card__sum">{{ pr.summary }}</span>
+          {% if pr.tech_list %}<span class="tags">{% for t in pr.tech_list|slice:":4" %}<span>{{ t }}</span>{% endfor %}</span>{% endif %}
+        </button>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="empty" id="project-empty" hidden>No projects match your search.</p>
+    <div class="center"><button class="btn btn--ghost" type="button" id="load-more" hidden>Load more</button></div>
+    {{ projects_json|json_script:"projects-data" }}
+    {% else %}
+    <div class="empty-state glass" data-build="box">
+      <p class="empty-state__title">Projects are on the way.</p>
+      <p class="muted">Real projects added in Django Admin will appear here. Nothing is shown until then.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{# ============ SKILLS ============ #}
+{% if skill_groups %}
+<section id="skills" class="section" aria-labelledby="skills-title" data-build-section data-label="Skills">
+  <div class="container">
+    <span class="rule" aria-hidden="true" data-build="box"></span>
+    <h2 id="skills-title" class="section__title" data-build="text">Core <span class="accent">Skills</span></h2>
+    <div class="skill-groups">
+      {% for g in skill_groups %}
+      <div class="skill-group glass" data-build="card" data-build-group="skills">
+        <h3 class="h3">{{ g.label }}</h3>
+        <ul class="badges">{% for s in g.items %}<li>{% if s.icon %}<i data-lucide="{{ s.icon }}" aria-hidden="true"></i>{% endif %}{{ s.name }}</li>{% endfor %}</ul>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ============ EXPERIENCE ============ #}
+{% if has_experience %}
+<section id="experience" class="section" aria-labelledby="exp-title" data-build-section data-label="Experience">
+  <div class="container">
+    <span class="rule" aria-hidden="true" data-build="box"></span>
+    <h2 id="exp-title" class="section__title" data-build="text">My <span class="accent">Experience</span></h2>
+    <div class="timeline">
+      {% if work %}<h3 class="h3">Work</h3>
+      {% for x in work %}
+      <details class="tl glass" data-build="card" data-build-group="timeline">
+        <summary><span class="tl__period">{{ x.period }}</span><span class="tl__title">{{ x.role }} <span class="muted">· {{ x.organization }}</span></span></summary>
+        <div class="tl__body">{% if x.location %}<p class="muted">{{ x.location }}</p>{% endif %}{{ x.description|linebreaks }}</div>
+      </details>{% endfor %}{% endif %}
+      {% if education %}<h3 class="h3">Education</h3>
+      {% for x in education %}
+      <details class="tl glass" data-build="card" data-build-group="timeline">
+        <summary><span class="tl__period">{{ x.period }}</span><span class="tl__title">{{ x.qualification }} <span class="muted">· {{ x.institution }}</span></span></summary>
+        <div class="tl__body">{% if x.description %}{{ x.description|linebreaks }}{% else %}<p class="muted">{{ x.institution }}</p>{% endif %}</div>
+      </details>{% endfor %}{% endif %}
+      {% if milestones %}<h3 class="h3">Learning milestones</h3>
+      {% for x in milestones %}
+      <details class="tl glass" data-build="card" data-build-group="timeline">
+        <summary><span class="tl__period">{{ x.period }}</span><span class="tl__title">{{ x.title }}{% if x.source %} <span class="muted">· {{ x.source }}</span>{% endif %}</span></summary>
+        <div class="tl__body">{% if x.description %}{{ x.description|linebreaks }}{% else %}<p class="muted">{{ x.source }}</p>{% endif %}</div>
+      </details>{% endfor %}{% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{# ============ RECOGNITION (conditional) ============ #}
+{% if awards or testimonials %}
+<section id="recognition" class="section" aria-labelledby="rec-title" data-build-section data-label="Recognition">
+  <div class="container">
+    <h2 id="rec-title" class="section__title" data-build="text">Recog<span class="accent">nition</span></h2>
+    {% if awards %}<ul class="plain-list">{% for a in awards %}<li data-build="text"><strong>{{ a.title }}</strong>{% if a.issuer %} — {{ a.issuer }}{% endif %}{% if a.year %} <span class="muted">({{ a.year }})</span>{% endif %}{% if a.proof_url %} <a href="{{ a.proof_url }}" target="_blank" rel="noopener noreferrer">Proof</a>{% endif %}</li>{% endfor %}</ul>{% endif %}
+    {% for t in testimonials %}<figure class="quote glass" data-build="text"><blockquote>{{ t.quote }}</blockquote><figcaption>{{ t.author }}{% if t.role %}, <span class="muted">{{ t.role }}</span>{% endif %}</figcaption></figure>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{# ============ CONTACT ============ #}
+<section id="contact" class="section section--contact" aria-labelledby="contact-title" data-build-section data-label="Contact">
+  <div class="container grid-2">
+    <div>
+      <span class="rule" aria-hidden="true" data-build="box"></span>
+      <h2 id="contact-title" class="section__title" data-build="text">Get in <span class="accent">touch</span>.</h2>
+      {% if p and p.public_email %}<p data-build="text"><a class="mail" href="mailto:{{ p.public_email }}">{{ p.public_email }}</a></p>{% endif %}
+      {% if socials %}<ul class="social" aria-label="Social links" data-build="box">{% for s in socials %}<li><a href="{{ s.url }}" target="_blank" rel="noopener noreferrer">{{ s.name }}</a></li>{% endfor %}</ul>{% endif %}
+    </div>
+    <form class="form glass" id="contact-form" method="post" action="{{ contact_url }}" novalidate data-build="box">
+      {% csrf_token %}
+      {{ form.started }}
+      <div class="hp" aria-hidden="true"><label for="id_website">Leave this field empty</label>{{ form.website }}</div>
+      <div class="field"><label for="id_name">Name</label>{{ form.name }}<p class="err" id="err-name" role="alert"></p></div>
+      <div class="field"><label for="id_email">Email</label>{{ form.email }}<p class="err" id="err-email" role="alert"></p></div>
+      <div class="field"><label for="id_subject">Subject</label>{{ form.subject }}<p class="err" id="err-subject" role="alert"></p></div>
+      <div class="field"><label for="id_message">Message</label>{{ form.message }}<p class="err" id="err-message" role="alert"></p></div>
+      <button class="btn btn--solid" type="submit" id="contact-submit">Send message</button>
+      <p class="form__status" id="form-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
+{% include 'components/project_dialog.html' %}
+{% endwith %}
+{% endblock %}

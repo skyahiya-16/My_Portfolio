@@ -1,0 +1,24 @@
+{% with p=site_profile %}
+<header class="site-header" id="site-header" data-build="box" data-build-section data-label="Navigation">
+  <div class="container header__row">
+    <a class="wordmark" href="{% url 'core:home' %}#home" aria-label="{% if p %}{{ p.display_name }}{% else %}Home{% endif %} — home"><span class="wordmark__mark" aria-hidden="true">{% if p %}{{ p.display_name|slice:":1" }}{% else %}P{% endif %}</span><span class="wordmark__text">{% if p %}{{ p.display_name }}{% else %}PORTFOLIO{% endif %}<span class="dot">.</span></span></a>
+    <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Open menu"><span></span><span></span></button>
+    <nav id="primary-nav" class="nav" aria-label="Primary">
+      <ul>
+        <li><a href="{% url 'core:home' %}#home" data-nav="home">Home</a></li>
+        {% if has_about %}<li><a href="{% url 'core:home' %}#about" data-nav="about">About</a></li>{% endif %}
+        {% if request.resolver_match.url_name == 'home' %}
+        <li><a href="#work" data-nav="work">Projects</a></li>
+        {% if skill_groups %}<li><a href="#skills" data-nav="skills">Skills</a></li>{% endif %}
+        {% if has_experience %}<li><a href="#experience" data-nav="experience">Experience</a></li>{% endif %}
+        {% endif %}
+        <li><a href="{% url 'core:home' %}#contact" data-nav="contact" class="nav__cta">Contact Me <span aria-hidden="true">↗</span></a></li>
+      </ul>
+    </nav>
+    <a class="header__cta" href="{% url 'core:home' %}#contact">Contact Me <span aria-hidden="true">↗</span></a>
+    <button class="motion-btn" type="button" id="motion-toggle" aria-pressed="true" title="Toggle motion and the build animation">
+      <span class="motion-btn__dot" aria-hidden="true"></span>Motion <span id="motion-state">ON</span>
+    </button>
+  </div>
+</header>
+{% endwith %}

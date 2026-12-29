@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<section class="section login" aria-labelledby="login-title">
+  <div class="container narrow">
+    <h1 id="login-title" class="section__title">Sign in</h1>
+    <form method="post" class="form">
+      {% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="field"><label for="id_username">Username</label>{{ form.username }}</div>
+      <div class="field"><label for="id_password">Password</label>{{ form.password }}</div>
+      <button class="btn btn--solid" type="submit">Sign in</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
