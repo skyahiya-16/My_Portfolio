@@ -11,7 +11,7 @@ SALT = "contact-form-started"
 
 class ContactForm(forms.ModelForm):
     # Honeypot: real visitors never see or fill this.
-    website = forms.CharField(required=False, widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}))
+    hp_field = forms.CharField(required=False, widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "new-password"}))
     started = forms.CharField(required=False, widget=forms.HiddenInput)
 
     class Meta:
@@ -29,8 +29,8 @@ class ContactForm(forms.ModelForm):
         if not self.is_bound:
             self.fields["started"].initial = signing.dumps(int(time.time()), salt=SALT)
 
-    def clean_website(self):
-        if self.cleaned_data.get("website"):
+    def clean_hp_field(self):
+        if self.cleaned_data.get("hp_field"):
             raise forms.ValidationError("Spam detected.")
         return ""
 

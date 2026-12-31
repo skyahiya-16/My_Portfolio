@@ -1,5 +1,7 @@
 import time
+from unittest.mock import patch
 
+from django.core import mail
 from django.core import signing
 from django.core.cache import cache
 from django.test import TestCase, override_settings
@@ -13,7 +15,7 @@ AJAX = {"HTTP_X_REQUESTED_WITH": "XMLHttpRequest"}
 
 def payload(**over):
     data = {"name": "Visitor", "email": "v@example.com", "subject": "Hello", "message": "A long enough message body.",
-            "website": "", "started": signing.dumps(int(time.time()) - 10, salt=SALT)}
+            "hp_field": "", "started": signing.dumps(int(time.time()) - 10, salt=SALT)}
     data.update(over)
     return data
 
@@ -24,12 +26,58 @@ class ContactTests(TestCase):
         cache.clear()
         self.url = reverse("contact:submit")
 
+    @override_settings(CONTACT_NOTIFICATION_EMAIL="owner@example.com", DEFAULT_FROM_EMAIL="from@example.com",
+                       EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_valid_message_sends_notification(self):
+        with patch("contact.views.send_mail") as mocked:
+            r = self.client.post(self.url, payload(), **AJAX)
+        self.assertEqual(r.status_code, 200)
+        mocked.assert_called_once()
+        kwargs = mocked.call_args.kwargs
+        self.assertEqual(kwargs["subject"], "New Portfolio Contact Message")
+        self.assertEqual(kwargs["recipient_list"], ["owner@example.com"])
+        self.assertIn("Visitor", kwargs["message"])
+        self.assertIn("v@example.com", kwargs["message"])
+        self.assertIn("A long enough message body.", kwargs["message"])
+
     def test_valid_message_is_stored_and_confirmed(self):
         r = self.client.post(self.url, payload(), **AJAX)
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.json()["ok"])
         self.assertEqual(ContactMessage.objects.count(), 1)
         self.assertFalse(ContactMessage.objects.get().is_read)
+
+    @override_settings(CONTACT_NOTIFICATION_EMAIL="owner@example.com",
+                       EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_notification_content_and_recipient(self):
+        self.client.post(self.url, payload(name="Alice", email="alice@site.io", subject="Job offer",
+                                          message="I would like to discuss a project."), **AJAX)
+        self.assertEqual(len(mail.outbox), 1)
+        email = mail.outbox[0]
+        self.assertEqual(email.subject, "New Portfolio Contact Message")
+        self.assertEqual(email.to, ["owner@example.com"])
+        self.assertIn("Alice", email.body)
+        self.assertIn("alice@site.io", email.body)
+        self.assertIn("Job offer", email.body)
+        self.assertIn("I would like to discuss a project.", email.body)
+        self.assertRegex(email.body, r"Submitted: \d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}")
+
+    @override_settings(CONTACT_NOTIFICATION_EMAIL="owner@example.com",
+                       EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_email_failure_preserves_message_and_success_response(self):
+        with patch("contact.views.send_mail", side_effect=Exception("SMTP down")) as mocked:
+            r = self.client.post(self.url, payload(), **AJAX)
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()["ok"])
+        self.assertEqual(ContactMessage.objects.count(), 1)
+        mocked.assert_called_once()
+
+    @override_settings(CONTACT_NOTIFICATION_EMAIL="")
+    def test_no_notification_without_recipient(self):
+        with patch("contact.views.send_mail") as mocked:
+            r = self.client.post(self.url, payload(), **AJAX)
+        self.assertEqual(r.status_code, 200)
+        mocked.assert_not_called()
 
     def test_invalid_is_rejected_and_not_stored(self):
         r = self.client.post(self.url, payload(email="nope", message="short"), **AJAX)
@@ -39,9 +87,29 @@ class ContactTests(TestCase):
         self.assertEqual(ContactMessage.objects.count(), 0)
 
     def test_honeypot_blocks_bots(self):
-        r = self.client.post(self.url, payload(website="http://spam"), **AJAX)
+        r = self.client.post(self.url, payload(hp_field="http://spam"), **AJAX)
         self.assertEqual(r.status_code, 400)
         self.assertEqual(ContactMessage.objects.count(), 0)
+
+    def test_empty_honeypot_is_accepted(self):
+        r = self.client.post(self.url, payload(hp_field=""), **AJAX)
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(r.json()["ok"])
+        self.assertEqual(ContactMessage.objects.count(), 1)
+
+    def test_non_empty_honeypot_is_rejected_even_if_other_fields_valid(self):
+        r = self.client.post(self.url, payload(hp_field="leaked-value"), **AJAX)
+        self.assertEqual(r.status_code, 400)
+        self.assertFalse(r.json()["ok"])
+        self.assertIn("general", r.json()["errors"])
+        self.assertIn("Spam detected", r.json()["errors"]["general"][0])
+        self.assertEqual(ContactMessage.objects.count(), 0)
+
+    def test_honeypot_field_is_not_shown_to_visitors(self):
+        r = self.client.get(reverse("core:home"))
+        self.assertContains(r, 'id="id_hp_field"')
+        self.assertContains(r, 'autocomplete="new-password"')
+        self.assertNotContains(r, 'name="website"')
 
     def test_too_fast_and_forged_token_blocked(self):
         fast = payload(started=signing.dumps(int(time.time()), salt=SALT))

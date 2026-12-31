@@ -120,7 +120,7 @@
       <article class="card glass" data-build="card" data-build-group="projects" data-slug="{{ pr.slug }}" data-category="{{ pr.category }}" data-search="{{ pr.title }} {{ pr.summary }} {{ pr.technologies }} {{ pr.category }}">
         <button class="card__btn" type="button" data-open="{{ pr.slug }}" aria-haspopup="dialog" aria-label="Open details: {{ pr.title }}">
           <span class="card__media" data-build="image">
-            {% if pr.cover_image %}<img src="{{ pr.cover_image.url }}" alt="" loading="lazy" width="800" height="500">{% else %}<span class="card__ph" aria-hidden="true">{{ pr.title|slice:":1" }}</span>{% endif %}
+            {% if pr.cover_image %}<img src="{{ pr.cover_image.url }}" alt="" loading="lazy" decoding="async" width="800" height="500">{% else %}<span class="card__ph" aria-hidden="true">{{ pr.title|slice:":1" }}</span>{% endif %}
           </span>
           <span class="card__meta"><span>{{ pr.category }}</span>{% if pr.year %}<span>{{ pr.year }}</span>{% endif %}</span>
           <span class="card__title">{{ pr.title }}</span>
@@ -213,7 +213,7 @@
     <form class="form glass" id="contact-form" method="post" action="{{ contact_url }}" novalidate data-build="box">
       {% csrf_token %}
       {{ form.started }}
-      <div class="hp" aria-hidden="true"><label for="id_website">Leave this field empty</label>{{ form.website }}</div>
+      <div class="hp" aria-hidden="true"><label for="id_hp_field">Leave this field empty</label>{{ form.hp_field }}</div>
       <div class="field"><label for="id_name">Name</label>{{ form.name }}<p class="err" id="err-name" role="alert"></p></div>
       <div class="field"><label for="id_email">Email</label>{{ form.email }}<p class="err" id="err-email" role="alert"></p></div>
       <div class="field"><label for="id_subject">Subject</label>{{ form.subject }}<p class="err" id="err-subject" role="alert"></p></div>
